@@ -24,6 +24,8 @@ Five Streamlit dashboards: four for a Groww trading account, sharing a common AP
 pulse_tester/
 │
 ├── pulse_dashboard.py            # Main entry point: always-expanded top navbar (Sectors / F&O / Insights / MCX links)
+├── pulse_dashboard.html          # The same app as a plain web page; served by `python -m web.server`
+├── web/                          # HTML version: server.py (data server), builder.py, pages/ (one port per page), css/, js/
 ├── apps/                         # Every other Streamlit app (each also runs on its own)
 │   ├── fno_dashboard.py          # FnO dashboard (NSE + MCX), Quick Exit
 │   ├── app.py                    # Portfolio / MTF Decoupler dashboard
@@ -314,6 +316,36 @@ streamlit run apps/mcx_futures_dashboard.py --server.port 8512  # MCX commodity 
 
 The first one opens at `http://localhost:8501`; start others with `--server.port` (for example
 `streamlit run pulse_dashboard.py --server.port 8502`) to run them alongside it.
+
+#### The same dashboards as a plain web app (HTML, CSS and JavaScript)
+
+`pulse_dashboard.py` also exists as a web page that needs no Streamlit in the browser:
+
+```bash
+python -m web.server              # then open http://127.0.0.1:8600
+python -m web.server --port 8700  # another port; --host 0.0.0.0 to reach it from other machines
+```
+
+- **[`pulse_dashboard.html`](pulse_dashboard.html)** (repo root) is the page frame. Its stylesheet is
+  [`web/css/pulse.css`](web/css/pulse.css) and its scripts are in [`web/js/`](web/js/) (plain ES modules:
+  no Node, no build step, no framework). Charts use the `plotly.min.js` that ships inside the installed
+  `plotly` package, so nothing is loaded from a CDN.
+- **[`web/server.py`](web/server.py)** is the data server. A browser cannot read `data/market.db` or hold
+  broker credentials, so the page asks this server for each page as JSON. It runs on Starlette and
+  uvicorn, which Streamlit already installs. Opening the HTML file straight from disk only shows a
+  note telling you to start the server.
+- **[`web/pages/`](web/pages/)** holds one port per Streamlit page. Each calls the same `market/` and
+  `ui/` functions as the Streamlit page and describes the result with [`web/builder.py`](web/builder.py)
+  (`p.metric`, `p.table`, `p.plotly`, `p.segmented`, ...), so both apps show the same numbers.
+  A change to a Streamlit page has to be repeated in its port.
+- Same pages, same addresses (`/fno-heatmap`, `/kite-login`, ...), same controls, same
+  `PULSE_PUBLIC_MODE` rules. Control values are kept in the address bar, so a view can be bookmarked.
+  The live pages ask again every second (sector boards) or every 30 s (MCX, Dhan Movers while live).
+- Differences from Streamlit: the Altair charts (MCX candles, Dhan Movers, Trade Journal) are drawn
+  with Plotly; there are no Material icons; the MCX row you click is remembered by contract name.
+- It is a second front end, not a replacement: the Streamlit app, the Railway deploy and the tests are
+  unchanged. The server keeps its own live feeds, so running both apps at once opens two sets of broker
+  websockets (Dhan allows 5 per client id).
 
 ### 4. Maintenance scripts (not run by the dashboard)
 

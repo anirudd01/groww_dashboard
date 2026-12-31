@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  Pulse Tester market dashboards: the HTML version of pulse_dashboard.py.
+
+  This file is only the page frame. The styles are in web/css/pulse.css, the scripts in web/js/,
+  and the data comes from the small server in web/server.py:
+
+      python -m web.server        then open http://127.0.0.1:8600
+
+  Opening this file straight from disk shows a note saying so (the browser cannot read
+  data/market.db or reach a broker by itself).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pulse Tester: Market Dashboards</title>
+  <link rel="stylesheet" href="web/css/pulse.css">
+</head>
+<body>
+  <div id="progress" aria-hidden="true"></div>
+
+  <header id="navbar" aria-label="Pages"></header>
+
+  <div id="layout">
+    <aside id="sidebar" aria-label="Page settings">
+      <button id="sidebar-toggle" type="button" title="Hide or show the settings panel"
+              aria-label="Hide or show the settings panel">&#9776;</button>
+      <div id="sidebar-body"></div>
+    </aside>
+    <main id="main">
+      <p class="caption" id="first-load">Loading ...</p>
+    </main>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <section id="needs-server" hidden>
+    <h1>Start the data server first</h1>
+    <p>This page shows live broker data and the stored history in <code>data/market.db</code>,
+       which a browser cannot read by itself. From the repo root, run:</p>
+    <pre>python -m web.server</pre>
+    <p>then open <a href="http://127.0.0.1:8600">http://127.0.0.1:8600</a>.</p>
+  </section>
+
+  <script src="web/js/boot.js"></script>
+  <script src="vendor/plotly.min.js" defer></script>
+  <script type="module" src="web/js/app.js"></script>
+</body>
+</html>
